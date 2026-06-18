@@ -1,0 +1,82 @@
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Membuat ScreenGui
+local ScreenGui = Instance.new("ScreenGui", playerGui)
+ScreenGui.Name = "GardenEditor"
+ScreenGui.ResetOnSpawn = false
+
+-- Frame Utama (Beige/Cream Garden Theme)
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 160, 0, 90)
+MainFrame.Position = UDim2.new(0.5, -80, 0.4, -45)
+MainFrame.BackgroundColor3 = Color3.fromRGB(245, 245, 220) -- Beige/Cream
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+
+-- Border Aksen (Pink Floral/Flower)
+local Border = Instance.new("UIStroke", MainFrame)
+Border.Color = Color3.fromRGB(255, 182, 193) -- Light Pink Floral
+Border.Thickness = 3
+
+-- Title
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Text = "🌸 GARDEN DUPE 🌸"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 12
+Title.TextColor3 = Color3.fromRGB(85, 107, 47) -- Olive Green
+Title.BackgroundTransparency = 1
+
+-- Tombol Toggle (Forest Green)
+local ToggleBtn = Instance.new("TextButton", MainFrame)
+ToggleBtn.Size = UDim2.new(0, 140, 0, 35)
+ToggleBtn.Position = UDim2.new(0.5, -70, 0.5, 5)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(107, 142, 35) -- Olive Green
+ToggleBtn.Text = "OFF"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 5)
+
+local Running = false
+local CurrentValue = 200000
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    Running = not Running
+    ToggleBtn.Text = Running and "ON" or "OFF"
+    ToggleBtn.BackgroundColor3 = Running and Color3.fromRGB(154, 205, 50) or Color3.fromRGB(107, 142, 35)
+end)
+
+-- Loop Utama
+task.spawn(function()
+    while true do
+        if Running then
+            local char = player.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local leaderstats = player:FindFirstChild("leaderstats")
+            local shovel = player.Backpack:FindFirstChild("Shovel") or (char and char:FindFirstChild("Shovel"))
+            
+            if hrp and leaderstats and leaderstats:FindFirstChild("Sheckles") then
+                local startPos = hrp.CFrame
+                hrp.CFrame = startPos - Vector3.new(0, 10, 0)
+                
+                if shovel then
+                    shovel:Activate()
+                end
+                
+                CurrentValue = CurrentValue + math.random(200000, 900000)
+                leaderstats.Sheckles.Value = CurrentValue
+                
+                task.wait(0.05)
+                hrp.CFrame = startPos
+                task.wait(0.15)
+            else
+                task.wait(1)
+            end
+        else
+            task.wait(0.1)
+        end
+    end
+end)
